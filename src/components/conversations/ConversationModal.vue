@@ -15,7 +15,7 @@
             <dt>Resultado</dt><dd>{{ conversation.result ?? '—' }}</dd>
             <dt>Inicio</dt><dd>{{ conversation.startedAt }}</dd>
             <dt>Fin</dt><dd>{{ conversation.endedAt ?? '—' }}</dd>
-            <dt>Alertas</dt><dd>{{ alerts }}</dd>
+            <dt>Alertas</dt><dd>{{ alertText }}</dd>
         </dl>
 
         <section v-if="conversation.query">
@@ -50,8 +50,8 @@ const emit = defineEmits<{ close: [] }>();
 
 const dialog = ref<HTMLDialogElement | null>(null);
 const messages = computed(() => Object.values(props.conversation.messages ?? {}).filter((message) => message != null));
-const alerts = computed(() => {
-    const value = props.conversation.alerts;
+const alertText = computed(() => {
+    const value = props.conversation.alert;
     return Array.isArray(value) ? value.join(', ') || 'Sin alertas' : value ?? 'Sin alertas';
 });
 

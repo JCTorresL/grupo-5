@@ -7,12 +7,14 @@ export interface ConversationMessage {
   text: string;
 }
 
+export type ConversationIntent = "conversacion" | "consulta_inventario" | "pedido" | "alert";
+
 export interface ConversationsInterface {
   channel: "voz" | "texto";
   status: "activa" | "completado";
-  intent: string;
-  result: InventoryStatus;
-  alerts: string[];
+  intent: ConversationIntent;
+  result?: InventoryStatus;
+  alert: string[];
   startedAt: string;
   endedAt: string;
   query?: InventoryQuery;

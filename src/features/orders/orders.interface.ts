@@ -1,7 +1,10 @@
+export const fulfillmentMethods = ["entregado", "recogida en tienda"] as const;
+export const orderStatuses = ["registrado", "en preparación", "listo", "entregado", "cancelado"] as const;
+
 export interface Order {
   conversationId: string;
-  fulfillmentMethod: "entregado" | "recogida en tienda";
-  orderStatus: "registrado" | "en preparación" | "listo" | "entregado" | "cancelado";
+  fulfillmentMethod: typeof fulfillmentMethods[number];
+  orderStatus: typeof orderStatuses[number];
   paymentStatus: "pendiente" | "pagado" | "reembolsado";
   createdAt: string;
   products: OrderItem[];
@@ -12,6 +15,8 @@ export interface Order {
   customer: Customer;
   dispatchBranch: DispatchBranch;
 }
+
+export type OrderUpdate = Pick<Order, 'customer' | 'orderStatus' | 'fulfillmentMethod'>;
 
 export interface DispatchBranch {
   id: string;
@@ -29,6 +34,7 @@ export interface OrderItem {
 }
 
 export interface Customer {
+  name: string;
   email: string;
   phone: string;
   address: string;

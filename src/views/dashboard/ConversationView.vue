@@ -82,10 +82,10 @@ const detailLoading = ref(false);
 const detailError = ref('');
 
 const voiceCount = computed(() =>
-    conversations.value.filter((conversation) => conversation.channel === 'voice' || conversation.channel === 'voz').length
+    conversations.value.filter((conversation) => ['voice', 'voz'].includes(conversation.channel)).length
 );
 const textCount = computed(() =>
-    conversations.value.filter((conversation) => conversation.channel === 'text' || conversation.channel === 'texto').length
+    conversations.value.filter((conversation) => ['text', 'texto'].includes(conversation.channel)).length
 );
 
 const filteredConversations = computed(() => conversations.value.filter((conversation) => {

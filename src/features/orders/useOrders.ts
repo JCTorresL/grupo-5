@@ -1,11 +1,17 @@
-import { child, get, getDatabase, push, ref, set, update, type DataSnapshot } from "firebase/database";
+import { child, get, getDatabase, ref, set, update, type DataSnapshot } from "firebase/database";
 
 import { FirebaseConfig } from "../Firebase.config";
-import type { Order } from "./orders.interface";
+import { decreaseAvailableUnits, getProductsByFilter } from "../inventory/useInventory";
+import { getPriceBySku } from "../prices/usePrices";
+import { reserveSequentialId } from "../reserveSequentialId";
+import type { Order, OrderUpdate } from "./orders.interface";
+
+class StockRestoreError extends Error {}
 
 const db = getDatabase(FirebaseConfig)
 
 const collectionOrders = ref(db, 'orders')
+const orderCounter = ref(db, 'counters/orders')
 
 const readOrder = (item: DataSnapshot): Order & { id: string } => ({
 
@@ -36,23 +42,65 @@ const getOrderById = async (id: string) => {
 
 }
 
-const createOrder = async (order: Order, id?: string) => {
+const getOrderOptions = async (sku: string, size?: string) => {
+    const [products, snapshot] = await Promise.all([
+        getProductsByFilter({ sku, size }),
+        get(ref(db, 'orderCatalog/branches')),
+    ]);
 
-    const item = id ? child(collectionOrders, id) : push(collectionOrders);
-    await set(item, order);
-    return item.key as string;
+    const branches = (snapshot.val() ?? {}) as Record<string, { name: string; email: string }>;
+    const item = products[0];
+    const unitPrice = item ? await getPriceBySku(item.sku) : null;
+
+    return {
+        unitPrice,
+        branches: products.filter(({ availableUnits }) => Number.isSafeInteger(availableUnits) && availableUnits > 0).map((product) => {
+            const entry = Object.entries(branches).find(([, branch]) =>
+                branch.name?.trim().toLowerCase() === product.branch.trim().toLowerCase()
+            );
+            const [id, branch] = entry ?? [];
+            return {
+                product,
+                dispatchBranch: id && branch?.email?.trim() ? { id, name: branch.name, email: branch.email.trim() } : null,
+            };
+        }),
+    };
+};
+
+const createOrder = async (order: Order, inventoryRecordId: string) => {
+
+    const [product] = order.products;
+    if (order.products.length !== 1 || !product) throw new Error('Expected one product for this order.');
+
+    const orderId = await reserveSequentialId(collectionOrders, orderCounter, 'PED-DEMO-');
+    const restoreStock = await decreaseAvailableUnits(inventoryRecordId, product.quantity);
+
+    try {
+        await set(child(collectionOrders, orderId), order);
+    } catch (error) {
+        try {
+            await restoreStock();
+        } catch (restoreError) {
+            throw new StockRestoreError('Could not restore available units.', { cause: restoreError });
+        }
+        throw error;
+    }
+
+    return orderId;
 
 }
 
-const updateOrder = async (id: string, order: Partial<Order>) => {
+const updateOrder = async (id: string, { customer, orderStatus, fulfillmentMethod }: OrderUpdate) => {
 
-    await update(child(collectionOrders, id), order);
+    await update(child(collectionOrders, id), { customer, orderStatus, fulfillmentMethod });
 
 }
 
 export {
+    StockRestoreError,
     getOrders,
     getOrderById,
+    getOrderOptions,
     createOrder,
     updateOrder,
 }

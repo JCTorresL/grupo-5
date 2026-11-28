@@ -1,35 +1,26 @@
 import { FirebaseConfig } from "../Firebase.config";
 
-import { get, getDatabase, orderByChild, push, query, ref, type DataSnapshot } from "firebase/database";
+import { child, get, getDatabase, orderByChild, query, ref, set, type DataSnapshot } from "firebase/database";
 
+import { reserveSequentialId } from "../reserveSequentialId";
 import type { ConversationsInterface } from "./conversation.interface";
 
 const db = getDatabase(FirebaseConfig)
 
 const collectionConversations = ref(db, 'conversations')
+const conversationCounter = ref(db, 'counters/conversations')
 
-type FirebaseValue = string | number | boolean | null;
+export type FirebaseConversation = ConversationsInterface & { id: string };
 
-type FirebaseMessage = { role: FirebaseValue; text: FirebaseValue };
+const readConversation = (item: DataSnapshot): FirebaseConversation => {
+    const { alerts, ...conversation } = item.val() as ConversationsInterface & { alerts?: string[] | string };
 
-type FirebaseConversationFields = {
-    channel: FirebaseValue;
-    status: FirebaseValue;
-    intent: FirebaseValue;
-    result: FirebaseValue;
-    alerts?: FirebaseValue | FirebaseValue[];
-    startedAt: FirebaseValue;
-    endedAt?: FirebaseValue;
-    messages?: Array<FirebaseMessage | null> | Record<string, FirebaseMessage>;
+    return {
+        ...conversation,
+        alert: conversation.alert ?? (typeof alerts === 'string' ? [alerts] : alerts ?? []),
+        id: item.key as string,
+    };
 };
-
-export type FirebaseConversation = Omit<ConversationsInterface, keyof FirebaseConversationFields>
-    & FirebaseConversationFields & { id: string };
-
-const readConversation = (item: DataSnapshot): FirebaseConversation => ({
-    ...(item.val() as Omit<FirebaseConversation, 'id'>),
-    id: item.key as string,
-});
 
 const getConversations = async () => {
 
@@ -54,10 +45,17 @@ const getConversationById = async (id: string) => {
 
 }
 
-const createConversation = async (conversation: ConversationsInterface) => {
+const colombianTimestamp = () =>
+    new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().replace('Z', '-05:00');
 
-    const item = await push(collectionConversations, conversation);
-    return item.key;
+const reserveConversationId = () =>
+    reserveSequentialId(collectionConversations, conversationCounter, 'demo-');
+
+const createConversation = async (conversation: ConversationsInterface, id?: string) => {
+
+    const conversationId = id ?? await reserveConversationId();
+    await set(child(collectionConversations, conversationId), conversation);
+    return conversationId;
 
 }
 
@@ -65,4 +63,6 @@ export {
     getConversations,
     getConversationById,
     createConversation,
+    reserveConversationId,
+    colombianTimestamp,
 }

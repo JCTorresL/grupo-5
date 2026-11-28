@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="flex min-h-dvh text-white">
+    <div class="flex min-h-dvh text-white" :class="{ 'h-dvh': route.name === 'admin' }">
 
         <Transition
             enter-active-class="transition-opacity duration-200"
@@ -247,8 +247,8 @@ onBeforeUnmount(() => {
                 <span class="text-sm font-semibold">Jarvis Assistant</span>
             </header>
 
-            <main class="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-                <div class="mx-auto flex w-full max-w-6xl flex-1 flex-col">
+            <main class="flex min-h-0 flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <div class="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
                     <RouterView />
                 </div>
             </main>

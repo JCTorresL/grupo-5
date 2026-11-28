@@ -52,6 +52,14 @@
                                 >
                                     Ver
                                 </button>
+                                <button
+                                    type="button"
+                                    class="ml-2 rounded-md border border-white/20 px-3 py-1 enabled:hover:bg-white/10 disabled:opacity-50"
+                                    :disabled="detailLoading"
+                                    @click="openOrder(order.id, true)"
+                                >
+                                    Actualizar
+                                </button>
                             </td>
                         </tr>
                     </tbody>
@@ -85,6 +93,8 @@
         <OrderModal
             v-if="selectedOrder"
             :order="selectedOrder"
+            :editable="editingOrder"
+            @saved="applyOrderUpdate"
             @close="selectedOrder = null"
         />
     </div>
@@ -93,6 +103,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import OrderModal from '../../components/orders/OrderModal.vue';
+import type { OrderUpdate } from '../../features/orders/orders.interface';
 import { getOrderById, getOrders } from '../../features/orders/useOrders';
 
 const orders = ref<Awaited<ReturnType<typeof getOrders>>>([]);
@@ -102,6 +113,7 @@ const pageSize = 5;
 const loading = ref(true);
 const loadError = ref('');
 const selectedOrder = ref<Awaited<ReturnType<typeof getOrderById>>>(null);
+const editingOrder = ref(false);
 const detailLoading = ref(false);
 const detailError = ref('');
 const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' });
@@ -130,7 +142,8 @@ watch(search, () => {
     page.value = 1;
 });
 
-const openOrder = async (id: string) => {
+const openOrder = async (id: string, editable = false) => {
+    editingOrder.value = editable;
     detailLoading.value = true;
     detailError.value = '';
 
@@ -142,6 +155,14 @@ const openOrder = async (id: string) => {
     } finally {
         detailLoading.value = false;
     }
+};
+
+const applyOrderUpdate = (changes: OrderUpdate) => {
+    const order = orders.value.find(({ id }) => id === selectedOrder.value?.id);
+    if (order) Object.assign(order, changes);
+
+    selectedOrder.value = null;
+    page.value = Math.min(page.value, Math.max(1, totalPages.value));
 };
 
 onMounted(async () => {
