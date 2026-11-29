@@ -50,9 +50,9 @@
                         <tbody>
                             <tr v-for="order in visibleOrders" :key="order.id">
                                 <td class="max-w-56 font-semibold wrap-anywhere">{{ order.id }}</td>
-                                <td class="whitespace-nowrap text-ink-muted tabular-nums">{{ order.createdAt.slice(0, 10) }}</td>
-                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.orderStatus">{{ order.orderStatus }}</span></td>
-                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.paymentStatus">{{ order.paymentStatus }}</span></td>
+                                <td class="whitespace-nowrap text-ink-muted tabular-nums">{{ formatDisplayDate(order.createdAt, false) }}</td>
+                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.orderStatus">{{ formatDisplayLabel(order.orderStatus) }}</span></td>
+                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.paymentStatus">{{ formatDisplayLabel(order.paymentStatus) }}</span></td>
                                 <td class="font-semibold whitespace-nowrap tabular-nums">{{ currency.format(order.totalPrice) }}</td>
                                 <td>
                                     <div class="flex gap-2">
@@ -92,6 +92,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
+import { formatDisplayDate, formatDisplayLabel } from '../../components/UI/formatDisplay';
 import OrderModal from '../../components/orders/OrderModal.vue';
 import type { OrderUpdate } from '../../features/orders/orders.interface';
 import { getOrderById, getOrders } from '../../features/orders/useOrders';

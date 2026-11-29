@@ -50,12 +50,12 @@
                         </thead>
                         <tbody>
                             <tr v-for="conversation in visibleConversations" :key="conversation.id">
-                                <td class="max-w-40 wrap-anywhere text-ink-muted tabular-nums">{{ conversation.startedAt ?? '—' }}</td>
-                                <td><span class="workspace-badge">{{ channelLabels[conversation.channel] ?? conversation.channel }}</span></td>
-                                <td><span class="workspace-badge" :data-status="conversation.status">{{ conversation.status }}</span></td>
-                                <td class="first-letter:uppercase">{{ conversation.intent?.replaceAll('_', ' ') ?? '—' }}</td>
+                                <td class="max-w-40 wrap-anywhere text-ink-muted tabular-nums">{{ formatDisplayDate(conversation.startedAt) }}</td>
+                                <td><span class="workspace-badge">{{ formatDisplayLabel(conversation.channel) }}</span></td>
+                                <td><span class="workspace-badge" :data-status="conversation.status">{{ formatDisplayLabel(conversation.status) }}</span></td>
+                                <td>{{ formatDisplayLabel(conversation.intent) }}</td>
                                 <td>
-                                    <span v-if="conversation.result" class="workspace-badge" :data-status="conversation.result">{{ conversation.result.replaceAll('_', ' ') }}</span>
+                                    <span v-if="conversation.result" class="workspace-badge" :data-status="conversation.result">{{ formatDisplayLabel(conversation.result) }}</span>
                                     <template v-else>—</template>
                                 </td>
                                 <td><button type="button" class="workspace-button" :aria-label="'Ver conversación ' + conversation.id" :disabled="detailLoading" @click="openConversation(conversation.id)">Ver</button></td>
@@ -89,6 +89,7 @@
 
 <script setup lang="ts">
 import ConversationModal from '../../components/conversations/ConversationModal.vue';
+import { formatDisplayDate, formatDisplayLabel } from '../../components/UI/formatDisplay';
 import { getConversationById, getConversations } from '../../features/conversations/useConversation';
 
 import { computed, onMounted, ref, watch } from 'vue';
@@ -103,7 +104,6 @@ const loadError = ref('');
 const selectedConversation = ref<Awaited<ReturnType<typeof getConversationById>>>(null);
 const detailLoading = ref(false);
 const detailError = ref('');
-const channelLabels: Partial<Record<string, string>> = { voice: 'voz', text: 'texto' };
 
 const voiceCount = computed(() =>
     conversations.value.filter((conversation) => ['voice', 'voz'].includes(conversation.channel)).length

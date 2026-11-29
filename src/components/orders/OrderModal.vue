@@ -11,23 +11,29 @@
 
         <form class="workspace-dialog-body space-y-5" aria-label="Información del pedido" tabindex="0" @submit.prevent="saveOrder">
             <dl>
-                <dt>ID</dt><dd>{{ order.id }}</dd>
+                <dt>Código</dt><dd>{{ order.id }}</dd>
                 <dt>Conversación</dt><dd>{{ order.conversationId }}</dd>
-                <dt>Fecha</dt><dd>{{ order.createdAt }}</dd>
+                <dt>Fecha</dt><dd>{{ formatDisplayDate(order.createdAt) }}</dd>
                 <dt><label for="order-status">Estado del pedido</label></dt>
                 <dd>
                     <select v-if="editable" id="order-status" v-model="draft.orderStatus" required>
-                        <option v-for="status in orderStatuses" :key="status" :value="status">{{ status }}</option>
+                        <option v-if="!orderStatuses.includes(order.orderStatus)" :value="order.orderStatus" :disabled="!order.orderStatus">
+                            {{ order.orderStatus ? formatDisplayLabel(order.orderStatus) : 'Sin estado registrado' }}
+                        </option>
+                        <option v-for="status in orderStatuses" :key="status" :value="status">{{ formatDisplayLabel(status) }}</option>
                     </select>
-                    <template v-else>{{ order.orderStatus }}</template>
+                    <template v-else>{{ formatDisplayLabel(order.orderStatus) }}</template>
                 </dd>
-                <dt>Estado del pago</dt><dd>{{ order.paymentStatus }}</dd>
+                <dt>Estado del pago</dt><dd>{{ formatDisplayLabel(order.paymentStatus) }}</dd>
                 <dt><label for="order-fulfillment">Método de entrega</label></dt>
                 <dd>
                     <select v-if="editable" id="order-fulfillment" v-model="draft.fulfillmentMethod" required>
-                        <option v-for="method in fulfillmentMethods" :key="method" :value="method">{{ method }}</option>
+                        <option v-if="!fulfillmentMethods.includes(order.fulfillmentMethod)" :value="order.fulfillmentMethod" :disabled="!order.fulfillmentMethod">
+                            {{ order.fulfillmentMethod ? formatFulfillmentMethod(order.fulfillmentMethod) : 'Sin método registrado' }}
+                        </option>
+                        <option v-for="method in fulfillmentMethods" :key="method" :value="method">{{ formatFulfillmentMethod(method) }}</option>
                     </select>
-                    <template v-else>{{ order.fulfillmentMethod }}</template>
+                    <template v-else>{{ formatFulfillmentMethod(order.fulfillmentMethod) }}</template>
                 </dd>
                 <dt>Moneda</dt><dd>{{ order.currency }}</dd>
                 <dt>Subtotal</dt><dd>{{ order.productsSubtotal }}</dd>
@@ -59,7 +65,6 @@
             <section v-if="order.dispatchBranch" class="workspace-dialog-block">
                 <h3>Sucursal de despacho</h3>
                 <dl>
-                    <dt>ID</dt><dd>{{ order.dispatchBranch.id }}</dd>
                     <dt>Nombre</dt><dd>{{ order.dispatchBranch.name }}</dd>
                     <dt>Correo</dt><dd>{{ order.dispatchBranch.email }}</dd>
                 </dl>
@@ -94,6 +99,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import { fulfillmentMethods, orderStatuses, type Order, type OrderUpdate } from '../../features/orders/orders.interface';
 import { updateOrder } from '../../features/orders/useOrders';
+import { formatDisplayDate, formatDisplayLabel, formatFulfillmentMethod } from '../UI/formatDisplay';
 
 const props = defineProps<{ order: Order & { id: string }; editable?: boolean }>();
 const emit = defineEmits<{ close: []; saved: [changes: OrderUpdate] }>();

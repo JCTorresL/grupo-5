@@ -11,7 +11,7 @@
 
         <div class="workspace-dialog-body" role="region" aria-label="Información y mensajes" tabindex="0">
             <dl>
-                <dt>ID</dt><dd>{{ conversation.id }}</dd>
+                <dt>Codigo</dt><dd>{{ conversation.id }}</dd>
                 <dt>Canal</dt><dd>{{ conversation.channel }}</dd>
                 <dt>Estado</dt><dd>{{ conversation.status }}</dd>
                 <dt>Intención</dt><dd>{{ conversation.intent }}</dd>

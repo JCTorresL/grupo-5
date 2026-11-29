@@ -6,6 +6,7 @@ import { colombianTimestamp } from '../../features/conversations/useConversation
 import { StockUnavailableError } from '../../features/inventory/useInventory';
 import { fulfillmentMethods, type Customer, type Order } from '../../features/orders/orders.interface';
 import { createOrder, getOrderOptions, StockRestoreError } from '../../features/orders/useOrders';
+import { formatFulfillmentMethod } from '../UI/formatDisplay';
 
 const props = defineProps<OrderRequest>();
 const DELIVERY_FEE = 6000;
@@ -199,7 +200,7 @@ onBeforeUnmount(() => {
                         <span class="block">Método de entrega</span>
                         <select v-model="fulfillmentMethod" required>
                             <option v-for="method in fulfillmentMethods" :key="method" :value="method">
-                                {{ method === 'entregado' ? 'Envío a domicilio' : 'Recogida en tienda' }}
+                                {{ formatFulfillmentMethod(method) }}
                             </option>
                         </select>
                     </label>
