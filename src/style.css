@@ -1,1 +1,283 @@
 @import "tailwindcss";
+
+:root {
+  --brand-blue: #01349b;
+  --brand-blue-deep: #09266a;
+  --brand-blue-pale: #dce9ff;
+  --brand-red: #e2031e;
+  --brand-red-pale: #ffe4e8;
+  --neutral-0: #fff;
+  --neutral-50: #f4f7fc;
+  --neutral-500: #536482;
+  --neutral-900: #102044;
+  --dark-canvas: #080c13;
+  --dark-surface: #141a24;
+  --dark-ink: #f1f4fa;
+  --dark-muted: #aeb9cd;
+  --brand-blue-light: #a2bbff;
+  --brand-red-light: #ffa4b3;
+}
+
+@theme static {
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+  --text-ui-label: 0.875rem;
+  --text-ui-label--line-height: 1.5;
+  --text-ui-body: 1rem;
+  --text-ui-body--line-height: 1.55;
+  --text-ui-title: clamp(1.75rem, 4vw, 2.125rem);
+  --text-ui-title--line-height: 1.15;
+  --text-ui-display: clamp(2.5rem, 5.2vw, 4.5rem);
+  --text-ui-display--line-height: 1.02;
+  --tracking-ui-heading: -0.045em;
+
+  --spacing-ui-gutter: clamp(1.25rem, 5vw, 4rem);
+  --spacing-ui-control: 3rem;
+  --spacing-ui-panel: clamp(1.5rem, 4vw, 2.75rem);
+  --radius-ui-control: 0.75rem;
+  --radius-ui-panel: 1.75rem;
+  --shadow-ui-panel: 0 1.5rem 4rem rgb(16 44 104 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+@theme inline {
+  --color-primary: var(--brand-blue);
+  --color-primary-hover: var(--brand-blue-deep);
+  --color-on-primary: var(--neutral-0);
+  --color-accent: var(--brand-red);
+  --color-canvas: var(--dark-canvas);
+  --color-ink: var(--dark-ink);
+  --color-ink-muted: var(--dark-muted);
+  --color-ink-inverse: var(--neutral-0);
+  --color-surface: var(--dark-surface);
+  --color-line: #27303f;
+  --color-field-edge: #647189;
+  --color-workspace-focus: var(--brand-blue-light);
+  --color-primary-soft: #1b2846;
+  --color-sidebar: #0b1019;
+  --color-positive: #a5efca;
+  --color-positive-soft: rgb(48 163 115 / 0.24);
+  --color-warning: #ffdea0;
+  --color-warning-soft: rgb(191 127 35 / 0.25);
+  --color-negative: var(--brand-red-light);
+  --color-negative-soft: rgb(201 63 88 / 0.24);
+  --color-danger-hover: #472331;
+}
+
+@layer components {
+  .app-theme {
+    @apply bg-canvas font-ui text-ink;
+    color-scheme: dark;
+    background-image:
+      radial-gradient(ellipse at 86% 0%, color-mix(in srgb, var(--brand-blue) 19%, transparent), transparent 39rem),
+      radial-gradient(ellipse at 0% 90%, color-mix(in srgb, var(--brand-red) 5%, transparent), transparent 33rem);
+  }
+
+  .login-background {
+    background-image:
+      radial-gradient(ellipse at 10% 90%, color-mix(in srgb, var(--brand-blue) 68%, transparent), transparent 69%),
+      radial-gradient(ellipse at 92% 12%, color-mix(in srgb, var(--brand-red) 29%, transparent), transparent 57%),
+      linear-gradient(130deg, #0b1325, var(--dark-canvas) 48%, #190d19);
+  }
+
+  .login-panel {
+    @apply overflow-hidden rounded-ui-panel border border-white/15 bg-sidebar/45;
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.4);
+  }
+
+  .login-form-panel {
+    @apply border-t border-white/12 bg-surface/92 md:border-t-0 md:border-l;
+  }
+
+  html:has(.workspace-shell) {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #596781 var(--dark-canvas);
+    background-color: var(--dark-canvas);
+  }
+
+  html:has(.workspace-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .workspace-sidebar {
+    @apply border-r border-line bg-sidebar;
+  }
+
+  .workspace-link {
+    @apply relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-white/7 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus motion-reduce:transition-none;
+  }
+
+  .workspace-link[aria-current='page'] {
+    @apply bg-primary-soft font-semibold text-workspace-focus ring-1 ring-workspace-focus/15 ring-inset;
+  }
+
+  .workspace-link[aria-current='page']::before {
+    @apply absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-workspace-focus content-[''];
+  }
+
+  .workspace-title {
+    @apply text-ui-title font-bold tracking-ui-heading text-ink;
+  }
+
+  .workspace-card {
+    @apply rounded-2xl border border-line bg-surface;
+    background-image: linear-gradient(155deg, rgb(255 255 255 / 0.025), transparent 58%);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.18);
+  }
+
+  .workspace-metric {
+    --metric-accent: var(--brand-blue-light);
+    @apply rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5 sm:py-5;
+    background-image: radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--metric-accent) 13%, transparent), transparent 69%);
+  }
+
+  .workspace-metric[data-tone='green'] {
+    --metric-accent: #82e2b3;
+  }
+
+  .workspace-metric[data-tone='violet'] {
+    --metric-accent: #c8b5f2;
+  }
+
+  .workspace-metric[data-tone='steel'] {
+    --metric-accent: #a8c8db;
+  }
+
+  .workspace-metric[data-tone='amber'] {
+    --metric-accent: #ffcf78;
+  }
+
+  .workspace-metric dt {
+    @apply text-sm font-medium text-ink-muted;
+  }
+
+  .workspace-metric dd {
+    @apply mt-2 text-3xl font-bold tracking-ui-heading tabular-nums;
+    color: var(--metric-accent);
+  }
+
+  .workspace-button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-ui-control border border-line bg-white/6 px-3.5 py-2 text-sm font-semibold text-ink transition-colors enabled:hover:border-field-edge enabled:hover:bg-white/14 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none;
+  }
+
+  .workspace-button-primary {
+    @apply border-transparent bg-workspace-focus text-canvas enabled:hover:bg-primary-soft enabled:hover:text-ink;
+  }
+
+  .workspace-icon-button {
+    @apply w-11 shrink-0 p-0;
+  }
+
+  .workspace-button-danger {
+    @apply border-negative/15 bg-negative-soft text-negative enabled:hover:border-negative/35 enabled:hover:bg-danger-hover enabled:hover:text-negative focus-visible:outline-negative;
+  }
+
+  .workspace-field {
+    @apply block min-h-11 w-full min-w-0 rounded-ui-control border border-field-edge bg-canvas/65 px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-workspace-focus focus:outline-2 focus:outline-offset-1 focus:outline-workspace-focus disabled:opacity-60;
+  }
+
+  .workspace-table {
+    @apply w-full text-left text-sm;
+  }
+
+  .workspace-table th {
+    @apply bg-white/8 font-semibold text-ink-muted;
+  }
+
+  .workspace-table :is(th, td) {
+    @apply px-4 py-3 align-middle sm:px-5;
+  }
+
+  .workspace-table tbody tr {
+    @apply border-t border-line hover:bg-white/7;
+  }
+
+  .workspace-badge {
+    @apply inline-block rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-workspace-focus first-letter:uppercase;
+  }
+
+  .workspace-badge:is([data-status='entregado'], [data-status='pagado'], [data-status='completado'], [data-status='disponible']) {
+    @apply bg-positive-soft text-positive;
+  }
+
+  .workspace-badge:is([data-status='pendiente'], [data-status='en preparación'], [data-status='pocas_existencias']) {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .workspace-badge:is([data-status='cancelado'], [data-status='agotado'], [data-status='reembolsado']) {
+    @apply bg-negative-soft text-negative;
+  }
+
+  .workspace-pagination {
+    @apply flex items-center justify-end gap-1.5 border-t border-line px-4 py-3 text-sm text-ink-muted sm:px-5;
+  }
+
+  .workspace-page-indicator {
+    @apply grid min-h-11 min-w-22 place-items-center rounded-ui-control border border-line bg-primary-soft px-2 text-xs font-semibold text-workspace-focus tabular-nums sm:min-w-28 sm:text-sm;
+  }
+
+  .workspace-notice {
+    @apply px-5 py-10 text-center text-sm text-ink-muted;
+  }
+
+  .workspace-error {
+    @apply rounded-xl bg-negative-soft px-4 py-3 text-sm text-negative;
+  }
+
+  .workspace-dialog {
+    @apply m-auto max-h-[min(90dvh,48rem)] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-ui-panel border border-line bg-surface font-ui text-ink shadow-2xl wrap-anywhere;
+  }
+
+  .workspace-dialog[open] {
+    @apply flex flex-col;
+  }
+
+  .workspace-dialog::backdrop {
+    @apply bg-sidebar/65 backdrop-blur-xs;
+  }
+
+  .workspace-dialog-header {
+    @apply flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-7 sm:py-4;
+  }
+
+  .workspace-dialog-body {
+    @apply min-h-0 overflow-y-auto overscroll-contain px-5 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-workspace-focus sm:px-7;
+    scrollbar-gutter: stable;
+  }
+
+  .workspace-scroll, .workspace-dialog-body {
+    scrollbar-width: thin;
+    scrollbar-color: #596781 transparent;
+  }
+
+  .workspace-dialog-block {
+    @apply rounded-xl border border-line bg-canvas/45 p-4;
+  }
+
+  .workspace-dialog h2 {
+    @apply text-xl font-bold tracking-ui-heading;
+  }
+
+  .workspace-dialog h3 {
+    @apply mb-3 text-sm font-bold;
+  }
+
+  .workspace-dialog dl {
+    @apply grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-x-3 gap-y-2 text-sm;
+  }
+
+  .workspace-dialog dt {
+    @apply font-medium text-ink-muted;
+  }
+
+  .workspace-dialog :is(input, select) {
+    @apply block min-h-11 w-full min-w-0 rounded-ui-control border border-field-edge bg-surface px-3 py-2 text-base text-ink focus:border-workspace-focus focus:outline-2 focus:outline-offset-1 focus:outline-workspace-focus;
+  }
+
+  .workspace-assistant-mark {
+    @apply grid shrink-0 place-items-center rounded-2xl border border-line bg-primary-soft text-workspace-focus;
+  }
+
+  .workspace-composer {
+    @apply flex min-w-0 items-center gap-2 rounded-2xl border border-field-edge bg-canvas/70 p-2 focus-within:border-workspace-focus;
+  }
+}

@@ -30,23 +30,38 @@ function handleSubmit() {
 </script>
 
 <template>
-    <div class="flex min-h-dvh w-full items-center justify-center px-4 py-8 sm:px-6 bg-linear-to-b from-slate-900 to-blue-600 bg-fixed">
-        <div class="w-full max-w-[20rem] rounded-2xl border border-white/20 bg-white/15 p-5 text-white shadow-xl backdrop-blur-md sm:max-w-sm sm:p-8 md:max-w-md lg:max-w-lg lg:p-10 xl:max-w-xl xl:p-12">
-            <h1 class="text-center text-xl font-bold sm:text-2xl lg:text-3xl">Login</h1>
-
-            <form class="mt-6 space-y-4 sm:mt-8 sm:space-y-5 lg:mt-10 lg:space-y-6 xl:mt-12 xl:space-y-7" @submit.prevent="handleSubmit">
-                <div class="space-y-1.5">
-                    <label for="username" class="block text-sm font-medium">Usuario</label>
-                    <Input id="username" v-model="credentials.username" autocomplete="username" placeholder="Ingresa tu usuario" />
+    <main class="app-theme login-background grid min-h-dvh w-full place-items-center px-ui-gutter py-8 sm:py-12">
+        <section class="login-panel grid w-full max-w-md md:max-w-5xl md:grid-cols-2 lg:min-h-[29rem]" aria-labelledby="login-title">
+            <div class="flex flex-col justify-between gap-8 p-6 sm:p-8 md:p-ui-panel lg:p-14">
+                <img
+                    src="/logo.png"
+                    alt="IA Stock"
+                    width="68"
+                    height="68"
+                    class="size-15 rounded-ui-control bg-white object-contain md:size-20"
+                />
+                <div class="hidden md:block">
+                    <p class="text-ui-title font-bold tracking-ui-heading lg:text-4xl">Inventario por sede</p>
+                    <p class="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted lg:text-base">Consulta existencias por SKU y talla, y gestiona tus pedidos desde IA Stock.</p>
                 </div>
+            </div>
 
-                <div class="space-y-1.5">
-                    <label for="password" class="block text-sm font-medium">Contraseña</label>
-                    <Input id="password" v-model="credentials.password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
-                </div>
+            <div class="login-form-panel flex flex-col justify-center p-6 sm:p-8 md:p-ui-panel lg:p-14">
+                <h1 id="login-title" class="text-ui-title font-bold tracking-ui-heading lg:text-4xl">Iniciar sesión</h1>
+                <form class="mt-7 grid gap-5 lg:mt-8 lg:gap-6" @submit.prevent="handleSubmit">
+                    <div class="space-y-1">
+                        <label for="username" class="block text-ui-label font-medium">Usuario</label>
+                        <Input id="username" v-model="credentials.username" class="lg:min-h-13" autocomplete="username" placeholder="Ingresa tu usuario" />
+                    </div>
 
-                <Button type="submit" class="w-full">Iniciar Sesión</Button>
-            </form>
-        </div>
-    </div>
+                    <div class="space-y-1">
+                        <label for="password" class="block text-ui-label font-medium">Contraseña</label>
+                        <Input id="password" v-model="credentials.password" class="lg:min-h-13" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
+                    </div>
+
+                    <Button type="submit" class="mt-2 w-full lg:min-h-13">Iniciar sesión</Button>
+                </form>
+            </div>
+        </section>
+    </main>
 </template>

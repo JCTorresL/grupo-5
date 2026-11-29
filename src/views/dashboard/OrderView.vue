@@ -1,94 +1,84 @@
 <template>
-    <div class="space-y-4">
-        <h2 class="text-xl font-semibold">Pedidos</h2>
+    <section class="space-y-5">
+        <header>
+            <h1 class="workspace-title">Pedidos</h1>
+            <p class="mt-1 text-sm text-ink-muted sm:text-base">Consulta el estado de los pedidos y actualiza sus datos de entrega.</p>
+        </header>
 
-        <div>
-            <p>Total de pedidos: {{ orders.length }}</p>
-            <p>Total de completados: {{ completedCount }}</p>
-            <p>Total de registrados: {{ registeredCount }}</p>
-        </div>
+        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="workspace-metric col-span-2 sm:col-span-1">
+                <dt>Total de pedidos</dt><dd>{{ loading || loadError ? '—' : orders.length }}</dd>
+            </div>
+            <div class="workspace-metric" data-tone="green">
+                <dt>Entregados</dt><dd>{{ loading || loadError ? '—' : completedCount }}</dd>
+            </div>
+            <div class="workspace-metric" data-tone="steel">
+                <dt>Registrados</dt><dd>{{ loading || loadError ? '—' : registeredCount }}</dd>
+            </div>
+        </dl>
 
-        <div class="flex flex-col items-start gap-2">
-            <label for="order-search">Buscar por ID o estado</label>
-            <input
-                id="order-search"
-                v-model="search"
-                type="search"
-                placeholder="Ej. PED-DEMO-001"
-                class="w-full max-w-sm rounded-lg border border-white/20 px-3 py-2"
-            >
-        </div>
-
-        <p v-if="loading" role="status">Cargando pedidos…</p>
-        <p v-else-if="loadError" role="alert">{{ loadError }}</p>
-        <p v-else-if="!filteredOrders.length">No hay pedidos para mostrar.</p>
-
-        <template v-else>
-            <div class="overflow-x-auto rounded-lg border border-white/10">
-                <table class="w-full whitespace-nowrap text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
-                    <thead class="bg-white/5">
-                        <tr>
-                            <th scope="col">Pedido</th>
-                            <th scope="col">Fecha</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Pago</th>
-                            <th scope="col">Total</th>
-                            <th scope="col">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-white/10">
-                        <tr v-for="order in visibleOrders" :key="order.id">
-                            <td>{{ order.id }}</td>
-                            <td>{{ order.createdAt.slice(0, 10) }}</td>
-                            <td>{{ order.orderStatus }}</td>
-                            <td>{{ order.paymentStatus }}</td>
-                            <td>{{ currency.format(order.totalPrice) }}</td>
-                            <td>
-                                <button
-                                    type="button"
-                                    class="rounded-md border border-white/20 px-3 py-1 enabled:hover:bg-white/10 disabled:opacity-50"
-                                    :disabled="detailLoading"
-                                    @click="openOrder(order.id)"
-                                >
-                                    Ver
-                                </button>
-                                <button
-                                    type="button"
-                                    class="ml-2 rounded-md border border-white/20 px-3 py-1 enabled:hover:bg-white/10 disabled:opacity-50"
-                                    :disabled="detailLoading"
-                                    @click="openOrder(order.id, true)"
-                                >
-                                    Actualizar
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="workspace-card">
+            <div class="border-b border-line px-4 py-4 sm:px-5">
+                <label for="order-search" class="mb-1.5 block text-sm font-semibold">Buscar por ID o estado</label>
+                <div class="relative">
+                    <svg class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
+                    </svg>
+                    <input id="order-search" v-model="search" type="search" placeholder="Ej. PED-DEMO-001" class="workspace-field pl-9" />
+                </div>
             </div>
 
-            <nav aria-label="Paginación de pedidos" class="flex flex-wrap items-center gap-3 text-sm">
-                <button
-                    type="button"
-                    class="rounded-md border border-white/20 px-3 py-1 enabled:hover:bg-white/10 disabled:opacity-50"
-                    :disabled="page === 1"
-                    @click="page--"
-                >
-                    Anterior
-                </button>
-                <span aria-live="polite">Página {{ page }} de {{ totalPages }}</span>
-                <button
-                    type="button"
-                    class="rounded-md border border-white/20 px-3 py-1 enabled:hover:bg-white/10 disabled:opacity-50"
-                    :disabled="page === totalPages"
-                    @click="page++"
-                >
-                    Siguiente
-                </button>
-            </nav>
-        </template>
+            <p v-if="loading" class="workspace-notice" role="status">Cargando pedidos…</p>
+            <p v-else-if="loadError" class="workspace-error m-4" role="alert">{{ loadError }}</p>
+            <p v-else-if="!filteredOrders.length" class="workspace-notice" role="status">
+                {{ search.trim() ? 'No hay pedidos que coincidan con la búsqueda.' : 'Aún no hay pedidos registrados.' }}
+            </p>
 
-        <p v-if="detailLoading" role="status">Cargando pedido…</p>
-        <p v-if="detailError" role="alert">{{ detailError }}</p>
+            <template v-else>
+                <div class="workspace-scroll overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-workspace-focus" role="region" aria-label="Tabla de pedidos" tabindex="0">
+                    <table class="workspace-table min-w-[46rem]">
+                        <thead>
+                            <tr>
+                                <th scope="col">Pedido</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Pago</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="order in visibleOrders" :key="order.id">
+                                <td class="max-w-56 font-semibold wrap-anywhere">{{ order.id }}</td>
+                                <td class="whitespace-nowrap text-ink-muted tabular-nums">{{ order.createdAt.slice(0, 10) }}</td>
+                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.orderStatus">{{ order.orderStatus }}</span></td>
+                                <td><span class="workspace-badge whitespace-nowrap" :data-status="order.paymentStatus">{{ order.paymentStatus }}</span></td>
+                                <td class="font-semibold whitespace-nowrap tabular-nums">{{ currency.format(order.totalPrice) }}</td>
+                                <td>
+                                    <div class="flex gap-2">
+                                        <button type="button" class="workspace-button" :aria-label="'Ver pedido ' + order.id" :disabled="detailLoading" @click="openOrder(order.id)">Ver</button>
+                                        <button type="button" class="workspace-button" :aria-label="'Actualizar pedido ' + order.id" :disabled="detailLoading" @click="openOrder(order.id, true)">Actualizar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav aria-label="Paginación de pedidos" class="workspace-pagination">
+                    <button type="button" class="workspace-button workspace-icon-button" aria-label="Página anterior" title="Página anterior" :disabled="page === 1" @click="page--">
+                        <svg class="lucide lucide-chevron-left size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                    </button>
+                    <span class="workspace-page-indicator" aria-live="polite">Página {{ page }} de {{ totalPages }}</span>
+                    <button type="button" class="workspace-button workspace-icon-button" aria-label="Página siguiente" title="Página siguiente" :disabled="page === totalPages" @click="page++">
+                        <svg class="lucide lucide-chevron-right size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                    </button>
+                </nav>
+            </template>
+        </div>
+
+        <p v-if="detailLoading" class="text-sm text-ink-muted" role="status">Cargando pedido…</p>
+        <p v-if="detailError" class="workspace-error" role="alert">{{ detailError }}</p>
 
         <OrderModal
             v-if="selectedOrder"
@@ -97,7 +87,7 @@
             @saved="applyOrderUpdate"
             @close="selectedOrder = null"
         />
-    </div>
+    </section>
 </template>
 
 <script setup lang="ts">

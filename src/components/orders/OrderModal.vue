@@ -1,13 +1,15 @@
 <template>
-    <dialog ref="dialog" class="order-modal" aria-labelledby="order-detail-title" @close="emit('close')" @cancel="onCancel">
-        <header>
+    <dialog ref="dialog" class="workspace-dialog" aria-labelledby="order-detail-title" @close="emit('close')" @cancel="onCancel">
+        <header class="workspace-dialog-header">
             <h2 id="order-detail-title">{{ editable ? 'Actualizar pedido' : 'Detalle del pedido' }}</h2>
             <form method="dialog">
-                <button type="submit" :disabled="saving" autofocus>Cerrar</button>
+                <button type="submit" class="workspace-button workspace-button-danger workspace-icon-button rounded-full" aria-label="Cerrar" title="Cerrar" :disabled="saving" autofocus>
+                    <svg class="lucide lucide-x size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12" /><path d="m6 6 12 12" /></svg>
+                </button>
             </form>
         </header>
 
-        <form @submit.prevent="saveOrder">
+        <form class="workspace-dialog-body space-y-5" aria-label="Información del pedido" tabindex="0" @submit.prevent="saveOrder">
             <dl>
                 <dt>ID</dt><dd>{{ order.id }}</dd>
                 <dt>Conversación</dt><dd>{{ order.conversationId }}</dd>
@@ -33,7 +35,7 @@
                 <dt>Total</dt><dd>{{ order.totalPrice }}</dd>
             </dl>
 
-            <section v-if="editable || order.customer">
+            <section v-if="editable || order.customer" class="workspace-dialog-block">
                 <h3>Cliente</h3>
                 <dl>
                     <template v-for="field in customerFields" :key="field.key">
@@ -54,7 +56,7 @@
                 </dl>
             </section>
 
-            <section v-if="order.dispatchBranch">
+            <section v-if="order.dispatchBranch" class="workspace-dialog-block">
                 <h3>Sucursal de despacho</h3>
                 <dl>
                     <dt>ID</dt><dd>{{ order.dispatchBranch.id }}</dd>
@@ -63,10 +65,10 @@
                 </dl>
             </section>
 
-            <section>
+            <section class="workspace-dialog-block">
                 <h3 id="order-products-title">Productos</h3>
-                <ul v-if="products.length" class="products" aria-labelledby="order-products-title" tabindex="0">
-                    <li v-for="(product, index) in products" :key="index">
+                <ul v-if="products.length" class="space-y-3" aria-labelledby="order-products-title">
+                    <li v-for="(product, index) in products" :key="index" class="rounded-xl border border-line bg-surface p-3">
                         <dl>
                             <dt>SKU</dt><dd>{{ product.sku }}</dd>
                             <dt>Nombre</dt><dd>{{ product.name }}</dd>
@@ -77,11 +79,11 @@
                         </dl>
                     </li>
                 </ul>
-                <p v-else>Sin productos.</p>
+                <p v-else class="text-sm text-ink-muted">Sin productos.</p>
             </section>
             <template v-if="editable">
-                <p v-if="saveError" role="alert">{{ saveError }}</p>
-                <button type="submit" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button>
+                <p v-if="saveError" class="workspace-error" role="alert">{{ saveError }}</p>
+                <button type="submit" class="workspace-button workspace-button-primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button>
             </template>
         </form>
     </dialog>
@@ -138,60 +140,3 @@ const saveOrder = async () => {
 
 onMounted(() => dialog.value?.showModal());
 </script>
-
-<style scoped>
-.order-modal {
-    margin: auto;
-    width: min(36rem, calc(100% - 2rem));
-    max-height: 90dvh;
-    overflow: auto;
-    overflow-wrap: anywhere;
-    padding: 1rem;
-    background: white;
-    color: #111;
-    border: 1px solid #ccc;
-}
-
-.order-modal::backdrop {
-    background: rgb(0 0 0 / 45%);
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-}
-
-button {
-    border: 1px solid #ccc;
-    padding: 0.25rem 0.5rem;
-}
-
-input, select {
-    width: 100%;
-    border: 1px solid #ccc;
-    padding: 0.25rem 0.5rem;
-}
-
-dl {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.25rem 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-h2, h3, dt {
-    font-weight: 600;
-}
-
-.products {
-    max-height: min(16rem, 40dvh);
-    overflow-y: auto;
-}
-
-.products li {
-    border-top: 1px solid #ccc;
-    padding-top: 0.5rem;
-}
-</style>

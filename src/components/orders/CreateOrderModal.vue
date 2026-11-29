@@ -158,82 +158,74 @@ onBeforeUnmount(() => {
 <template>
     <dialog
         ref="dialog"
-        class="m-auto max-h-[90dvh] w-[min(36rem,calc(100%-2rem))] overflow-auto rounded-lg bg-white p-5 text-slate-900 backdrop:bg-black/50"
+        class="workspace-dialog"
         aria-labelledby="create-order-title"
         @cancel.prevent="cancel"
     >
-        <h2 id="create-order-title" class="mb-3 text-lg font-semibold">Crear pedido</h2>
-        <p>SKU: {{ selection.sku }}</p>
-        <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>
-        <p v-else-if="!options" role="status">Consultando disponibilidad…</p>
-        <p v-else-if="!options.branches.length">El producto no tiene unidades disponibles.</p>
-
-        <form v-if="options?.branches.length" class="mt-3 space-y-3" @submit.prevent="submit">
-            <fieldset :disabled="working" class="grid gap-3 sm:grid-cols-2">
-                <label>
-                    Cantidad
-                    <input v-model.number="quantity" type="number" min="1" step="1" required>
-                </label>
-                <label>
-                    Sucursal
-                    <select v-model="branchName" required>
-                        <option value="" disabled>Elige una sucursal</option>
-                        <option v-for="{ product } in branches" :key="product.branch" :value="product.branch">
-                            {{ product.branch }} · {{ product.availableUnits }} disponibles
-                        </option>
-                    </select>
-                </label>
-                <p v-if="selectedBranch" class="sm:col-span-2">
-                    {{ selectedBranch.product.product }} · {{ selectedBranch.product.color }} · talla {{ selectedBranch.product.size }}
-                </p>
-                <p v-else-if="!branches.length" class="sm:col-span-2">Ninguna sucursal tiene esa cantidad disponible.</p>
-                <label class="sm:col-span-2">
-                    Método de entrega
-                    <select v-model="fulfillmentMethod" required>
-                        <option v-for="method in fulfillmentMethods" :key="method" :value="method">
-                            {{ method === 'entregado' ? 'Envío a domicilio' : 'Recogida en tienda' }}
-                        </option>
-                    </select>
-                </label>
-                <label>Nombre<input v-model.trim="customer.name" autocomplete="name" required></label>
-                <label>Correo<input v-model.trim="customer.email" type="email" autocomplete="email" required></label>
-                <label>Teléfono<input v-model.trim="customer.phone" type="tel" autocomplete="tel" required></label>
-                <label v-if="fulfillmentMethod === 'entregado'">
-                    Dirección
-                    <input v-model.trim="customer.address" autocomplete="street-address" required>
-                </label>
-            </fieldset>
-
-            <p v-if="detailsMissing" class="text-sm text-red-700">{{ detailsMissing }}</p>
-            <template v-else-if="selectedBranch && options.unitPrice != null">
-                <p>Envío: {{ formattedPrice.format(deliveryFee) }}</p>
-                <p>Total: {{ formattedPrice.format(options.unitPrice * quantity + deliveryFee) }}</p>
-            </template>
-            <button type="submit" :disabled="working || stockNeedsReview || !selectedBranch || !!detailsMissing">
-                {{ working ? 'Guardando…' : 'Confirmar pedido' }}
+        <header class="workspace-dialog-header">
+            <div>
+                <h2 id="create-order-title">Crear pedido</h2>
+                <p class="mt-1 text-sm text-ink-muted">SKU {{ selection.sku }}</p>
+            </div>
+            <button type="button" class="workspace-button workspace-button-danger workspace-icon-button rounded-full" aria-label="Cerrar" title="Cerrar" :disabled="working" @click="cancel">
+                <svg class="lucide lucide-x size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12" /><path d="m6 6 12 12" /></svg>
             </button>
-        </form>
+        </header>
+        <div class="workspace-dialog-body" role="region" aria-label="Datos del nuevo pedido" tabindex="0">
+            <p v-if="error" class="workspace-error" role="alert">{{ error }}</p>
+            <p v-else-if="!options" class="text-sm text-ink-muted" role="status">Consultando disponibilidad…</p>
+            <p v-else-if="!options.branches.length" class="text-sm text-ink-muted">El producto no tiene unidades disponibles.</p>
 
-        <button type="button" class="mt-3" :disabled="working" @click="cancel">Cancelar</button>
+            <form v-if="options?.branches.length" class="space-y-4" @submit.prevent="submit">
+                <fieldset :disabled="working" class="grid gap-4 text-sm font-semibold sm:grid-cols-2 [&_label]:space-y-1.5">
+                    <label>
+                        <span class="block">Cantidad</span>
+                        <input v-model.number="quantity" type="number" min="1" step="1" required>
+                    </label>
+                    <label>
+                        <span class="block">Sucursal</span>
+                        <select v-model="branchName" required>
+                            <option value="" disabled>Elige una sucursal</option>
+                            <option v-for="{ product } in branches" :key="product.branch" :value="product.branch">
+                                {{ product.branch }} · {{ product.availableUnits }} disponibles
+                            </option>
+                        </select>
+                    </label>
+                    <p v-if="selectedBranch" class="rounded-xl bg-primary-soft px-3 py-2 font-medium text-workspace-focus sm:col-span-2">
+                        {{ selectedBranch.product.product }} · {{ selectedBranch.product.color }} · talla {{ selectedBranch.product.size }}
+                    </p>
+                    <p v-else-if="!branches.length" class="workspace-error sm:col-span-2">Ninguna sucursal tiene esa cantidad disponible.</p>
+                    <label class="sm:col-span-2">
+                        <span class="block">Método de entrega</span>
+                        <select v-model="fulfillmentMethod" required>
+                            <option v-for="method in fulfillmentMethods" :key="method" :value="method">
+                                {{ method === 'entregado' ? 'Envío a domicilio' : 'Recogida en tienda' }}
+                            </option>
+                        </select>
+                    </label>
+                    <label><span class="block">Nombre</span><input v-model.trim="customer.name" autocomplete="name" required></label>
+                    <label><span class="block">Correo</span><input v-model.trim="customer.email" type="email" autocomplete="email" required></label>
+                    <label><span class="block">Teléfono</span><input v-model.trim="customer.phone" type="tel" autocomplete="tel" required></label>
+                    <label v-if="fulfillmentMethod === 'entregado'">
+                        <span class="block">Dirección</span>
+                        <input v-model.trim="customer.address" autocomplete="street-address" required>
+                    </label>
+                </fieldset>
+
+                <p v-if="detailsMissing" class="workspace-error">{{ detailsMissing }}</p>
+                <template v-else-if="selectedBranch && options.unitPrice != null">
+                    <dl class="workspace-dialog-block tabular-nums">
+                        <dt>Envío</dt><dd class="text-right">{{ formattedPrice.format(deliveryFee) }}</dd>
+                        <dt>Total</dt><dd class="text-right font-bold">{{ formattedPrice.format(options.unitPrice * quantity + deliveryFee) }}</dd>
+                    </dl>
+                </template>
+                <div class="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+                    <button type="button" class="workspace-button" :disabled="working" @click="cancel">Cancelar</button>
+                    <button type="submit" class="workspace-button workspace-button-primary" :disabled="working || stockNeedsReview || !selectedBranch || !!detailsMissing">
+                        {{ working ? 'Guardando…' : 'Confirmar pedido' }}
+                    </button>
+                </div>
+            </form>
+        </div>
     </dialog>
 </template>
-
-<style scoped>
-input, select {
-    display: block;
-    width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    padding: 0.375rem;
-}
-
-button {
-    border: 1px solid #cbd5e1;
-    border-radius: 0.25rem;
-    padding: 0.375rem 0.75rem;
-}
-
-button:disabled {
-    opacity: 0.5;
-}
-</style>

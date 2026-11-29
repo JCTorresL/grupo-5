@@ -1,42 +1,46 @@
 <template>
-    <dialog ref="dialog" class="conversation-modal" aria-labelledby="conversation-detail-title" @close="emit('close')">
-        <header>
+    <dialog ref="dialog" class="workspace-dialog" aria-labelledby="conversation-detail-title" @close="emit('close')">
+        <header class="workspace-dialog-header">
             <h2 id="conversation-detail-title">Detalle de la conversación</h2>
             <form method="dialog">
-                <button type="submit" autofocus>Cerrar</button>
+                <button type="submit" class="workspace-button workspace-button-danger workspace-icon-button rounded-full" aria-label="Cerrar" title="Cerrar" autofocus>
+                    <svg class="lucide lucide-x size-5" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12" /><path d="m6 6 12 12" /></svg>
+                </button>
             </form>
         </header>
 
-        <dl>
-            <dt>ID</dt><dd>{{ conversation.id }}</dd>
-            <dt>Canal</dt><dd>{{ conversation.channel }}</dd>
-            <dt>Estado</dt><dd>{{ conversation.status }}</dd>
-            <dt>Intención</dt><dd>{{ conversation.intent }}</dd>
-            <dt>Resultado</dt><dd>{{ conversation.result ?? '—' }}</dd>
-            <dt>Inicio</dt><dd>{{ conversation.startedAt }}</dd>
-            <dt>Fin</dt><dd>{{ conversation.endedAt ?? '—' }}</dd>
-            <dt>Alertas</dt><dd>{{ alertText }}</dd>
-        </dl>
-
-        <section v-if="conversation.query">
-            <h3>Consulta de inventario</h3>
+        <div class="workspace-dialog-body" role="region" aria-label="Información y mensajes" tabindex="0">
             <dl>
-                <dt>SKU</dt><dd>{{ conversation.query.sku }}</dd>
-                <dt>Sucursal</dt><dd>{{ conversation.query.branch }}</dd>
-                <dt>Unidades disponibles</dt><dd>{{ conversation.query.availableUnits }}</dd>
-                <dt>ID del registro</dt><dd>{{ conversation.query.recordId }}</dd>
-                <dt>Última actualización</dt><dd>{{ conversation.query.lastUpdated }}</dd>
+                <dt>ID</dt><dd>{{ conversation.id }}</dd>
+                <dt>Canal</dt><dd>{{ conversation.channel }}</dd>
+                <dt>Estado</dt><dd>{{ conversation.status }}</dd>
+                <dt>Intención</dt><dd>{{ conversation.intent }}</dd>
+                <dt>Resultado</dt><dd>{{ conversation.result ?? '—' }}</dd>
+                <dt>Inicio</dt><dd>{{ conversation.startedAt }}</dd>
+                <dt>Fin</dt><dd>{{ conversation.endedAt ?? '—' }}</dd>
+                <dt>Alertas</dt><dd>{{ alertText }}</dd>
             </dl>
-        </section>
 
-        <h3 id="conversation-messages-title">Mensajes</h3>
-        <ol v-if="messages.length" class="messages" aria-labelledby="conversation-messages-title" tabindex="0">
-            <li v-for="(message, index) in messages" :key="index">
-                <strong>{{ message.role }}</strong>
-                <p>{{ message.text }}</p>
-            </li>
-        </ol>
-        <p v-else>Sin mensajes.</p>
+            <section v-if="conversation.query" class="workspace-dialog-block mt-5">
+                <h3>Consulta de inventario</h3>
+                <dl>
+                    <dt>SKU</dt><dd>{{ conversation.query.sku }}</dd>
+                    <dt>Sucursal</dt><dd>{{ conversation.query.branch }}</dd>
+                    <dt>Unidades disponibles</dt><dd>{{ conversation.query.availableUnits }}</dd>
+                    <dt>ID del registro</dt><dd>{{ conversation.query.recordId }}</dd>
+                    <dt>Última actualización</dt><dd>{{ conversation.query.lastUpdated }}</dd>
+                </dl>
+            </section>
+
+            <h3 id="conversation-messages-title" class="mt-5">Mensajes</h3>
+            <ol v-if="messages.length" class="space-y-3 rounded-xl border border-line bg-canvas p-3 text-sm" aria-labelledby="conversation-messages-title">
+                <li v-for="(message, index) in messages" :key="index" class="rounded-xl border border-line bg-surface p-3">
+                    <strong class="text-workspace-focus">{{ message.role }}</strong>
+                    <p class="mt-1 whitespace-pre-wrap">{{ message.text }}</p>
+                </li>
+            </ol>
+            <p v-else class="text-sm text-ink-muted">Sin mensajes.</p>
+        </div>
     </dialog>
 </template>
 
@@ -57,59 +61,3 @@ const alertText = computed(() => {
 
 onMounted(() => dialog.value?.showModal());
 </script>
-
-<style scoped>
-.conversation-modal {
-    margin: auto;
-    width: min(36rem, calc(100% - 2rem));
-    max-height: 90dvh;
-    overflow: auto;
-    overflow-wrap: anywhere;
-    padding: 1rem;
-    background: white;
-    color: #111;
-    border: 1px solid #ccc;
-}
-
-.conversation-modal::backdrop {
-    background: rgb(0 0 0 / 45%);
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-}
-
-button {
-    border: 1px solid #ccc;
-    padding: 0.25rem 0.5rem;
-}
-
-dl {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.25rem 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-h2, h3, dt {
-    font-weight: 600;
-}
-
-.messages {
-    max-height: min(16rem, 40vh);
-    overflow-y: auto;
-    padding: 0.75rem;
-    border: 1px solid #ccc;
-}
-
-.messages li + li {
-    margin-top: 0.75rem;
-}
-
-.messages p {
-    white-space: pre-wrap;
-}
-</style>
