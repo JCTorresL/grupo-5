@@ -1,0 +1,9 @@
+{
+  "name": "grupo-5-correo",
+  "main": "src/email/orderEmail.ts",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "vars": { "APP_ORIGINS": "https://grupo-5.proyectossoftware538.workers.dev" },
+  "durable_objects": { "bindings": [{ "name": "ORDER_EMAIL", "class_name": "OrderEmail" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OrderEmail"] }]
+}

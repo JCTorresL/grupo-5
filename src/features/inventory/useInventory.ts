@@ -49,13 +49,7 @@ const getProductsByFilter = async (filter: Partial<Pick<ProductInterface, 'sku' 
 
     if (!name) return products;
 
-    const matches = products.filter((product) => normalize(product.product).includes(name));
-    if (matches.length) return matches;
-
-    const alternative = name.replace(/\bcamiseta\b/g, 'camisa');
-    return alternative === name
-        ? matches
-        : products.filter((product) => normalize(product.product).includes(alternative));
+    return products.filter((product) => normalize(product.product).includes(name));
 
 }
 

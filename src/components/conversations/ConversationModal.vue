@@ -11,13 +11,13 @@
 
         <div class="workspace-dialog-body" role="region" aria-label="Información y mensajes" tabindex="0">
             <dl>
-                <dt>Codigo</dt><dd>{{ conversation.id }}</dd>
-                <dt>Canal</dt><dd>{{ conversation.channel }}</dd>
-                <dt>Estado</dt><dd>{{ conversation.status }}</dd>
-                <dt>Intención</dt><dd>{{ conversation.intent }}</dd>
-                <dt>Resultado</dt><dd>{{ conversation.result ?? '—' }}</dd>
-                <dt>Inicio</dt><dd>{{ conversation.startedAt }}</dd>
-                <dt>Fin</dt><dd>{{ conversation.endedAt ?? '—' }}</dd>
+                <dt>Código</dt><dd>{{ conversation.id }}</dd>
+                <dt>Canal</dt><dd>{{ formatDisplayLabel(conversation.channel) }}</dd>
+                <dt>Estado</dt><dd>{{ formatDisplayLabel(conversation.status) }}</dd>
+                <dt>Intención</dt><dd>{{ formatDisplayLabel(conversation.intent) }}</dd>
+                <dt>Resultado</dt><dd>{{ formatDisplayLabel(conversation.result) }}</dd>
+                <dt>Inicio</dt><dd>{{ formatDisplayDate(conversation.startedAt) }}</dd>
+                <dt>Fin</dt><dd>{{ formatDisplayDate(conversation.endedAt) }}</dd>
                 <dt>Alertas</dt><dd>{{ alertText }}</dd>
             </dl>
 
@@ -28,7 +28,7 @@
                     <dt>Sucursal</dt><dd>{{ conversation.query.branch }}</dd>
                     <dt>Unidades disponibles</dt><dd>{{ conversation.query.availableUnits }}</dd>
                     <dt>ID del registro</dt><dd>{{ conversation.query.recordId }}</dd>
-                    <dt>Última actualización</dt><dd>{{ conversation.query.lastUpdated }}</dd>
+                    <dt>Última actualización</dt><dd>{{ formatDisplayDate(conversation.query.lastUpdated) }}</dd>
                 </dl>
             </section>
 
@@ -46,6 +46,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { formatDisplayDate, formatDisplayLabel } from '../UI/formatDisplay';
 
 import type { FirebaseConversation } from '../../features/conversations/useConversation';
 
@@ -56,7 +57,7 @@ const dialog = ref<HTMLDialogElement | null>(null);
 const messages = computed(() => Object.values(props.conversation.messages ?? {}).filter((message) => message != null));
 const alertText = computed(() => {
     const value = props.conversation.alert;
-    return Array.isArray(value) ? value.join(', ') || 'Sin alertas' : value ?? 'Sin alertas';
+    return Array.isArray(value) ? value.map(formatDisplayLabel).join(', ') || 'Sin alertas' : value ? formatDisplayLabel(value) : 'Sin alertas';
 });
 
 onMounted(() => dialog.value?.showModal());

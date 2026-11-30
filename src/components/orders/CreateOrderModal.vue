@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { getAuth } from 'firebase/auth';
 
 import type { OrderRequest } from '../../features/chat/useElevenLabs';
 import { colombianTimestamp } from '../../features/conversations/useConversation';
@@ -115,9 +116,11 @@ const submit = async () => {
             dispatchBranch: branch.dispatchBranch,
         }, product.recordId);
         try {
-            const response = await fetch('/api/order-email/' + orderId, {
+            const token = await getAuth().currentUser?.getIdToken();
+            if (!token) throw new Error('Se requiere una sesión activa.');
+            const response = await fetch(import.meta.env.VITE_ORDER_EMAIL_URL + '/' + orderId, {
                 method: 'POST',
-                headers: { 'X-Order-Email': '1' },
+                headers: { Authorization: 'Bearer ' + token },
             });
             if (response.status !== 204) throw new Error();
         } catch {
