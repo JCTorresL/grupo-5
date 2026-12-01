@@ -32,7 +32,7 @@ async function handleLogout(): Promise<void> {
 
     closeSidebar(false);
     await LogOut();
-    router.push({ name: 'login' });
+    router.push({ name: 'landing' });
 
 }
 
@@ -130,6 +130,14 @@ onBeforeUnmount(() => {
                         <circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" />
                     </svg>
                     Pedidos
+                </RouterLink>
+                <RouterLink :to="{ name: 'reports' }" class="workspace-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column preview-icon">
+                        <path d="M3 3v16a2 2 0 0 0 2 2h16"/>
+                        <path d="M18 17V9"/><path d="M13 17V5"/>
+                        <path d="M8 17v-3"/>
+                    </svg>
+                    Reportes
                 </RouterLink>
             </nav>
 

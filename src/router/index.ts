@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 import { sessionIsActive } from '../features/auth/useAuth.ts'
 
@@ -7,6 +6,9 @@ import LoginView from '../views/auth/LoginView.vue'
 import DashboardView from '../views/dashboard/DashboardView.vue'
 import ConversationView from '../views/dashboard/ConversationView.vue'
 import OrderView from '../views/dashboard/OrderView.vue'
+import ReportsView from '../views/dashboard/ReportsView.vue'
+import LandingView from '../views/dashboard/LandingView.vue'
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,7 +16,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: { name: 'login' },
+      name: 'landing',
+      component: LandingView,
     },
     {
       path: '/login',
@@ -47,6 +50,11 @@ const router = createRouter({
           name: 'order',
           component: OrderView,
         },
+        {
+          path: '/reports',
+          name: 'reports',
+          component: ReportsView,
+        },
       ],
     },
     {
@@ -55,7 +63,9 @@ const router = createRouter({
     },
   ],
 
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => to.name === 'landing' && to.hash
+    ? { el: to.hash }
+    : { top: 0 },
 })
 
 router.beforeEach(async (to) => {

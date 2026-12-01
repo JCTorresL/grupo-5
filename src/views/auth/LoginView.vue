@@ -31,7 +31,7 @@ function handleSubmit() {
 
 <template>
     <main class="app-theme login-background grid min-h-dvh w-full place-items-center px-ui-gutter py-8 sm:py-12">
-        <section class="login-panel grid w-full max-w-md md:max-w-5xl md:grid-cols-2 lg:min-h-[29rem]" aria-labelledby="login-title">
+        <section class="login-panel grid w-full max-w-md md:max-w-5xl md:grid-cols-2 lg:min-h-116" aria-labelledby="login-title">
             <div class="flex flex-col justify-between gap-8 p-6 sm:p-8 md:p-ui-panel lg:p-14">
                 <img
                     src="/logo.png"
@@ -61,6 +61,12 @@ function handleSubmit() {
 
                     <Button type="submit" class="mt-2 w-full lg:min-h-13">Iniciar sesión</Button>
                 </form>
+                <RouterLink
+                    :to="{ name: 'landing' }"
+                    class="mt-2 inline-flex min-h-11 items-center self-center rounded-lg px-3 text-sm font-medium text-ink-muted underline-offset-4 hover:text-workspace-focus hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus"
+                >
+                    Volver al inicio
+                </RouterLink>
             </div>
         </section>
     </main>

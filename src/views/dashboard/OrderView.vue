@@ -36,7 +36,7 @@
 
             <template v-else>
                 <div class="workspace-scroll overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-workspace-focus" role="region" aria-label="Tabla de pedidos" tabindex="0">
-                    <table class="workspace-table min-w-[46rem]">
+                    <table class="workspace-table min-w-184">
                         <thead>
                             <tr>
                                 <th scope="col">Pedido</th>

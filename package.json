@@ -12,6 +12,7 @@
     "@elevenlabs/client": "^1.37.1",
     "@elevenlabs/elevenlabs-js": "^2.79.0",
     "@tailwindcss/vite": "^4.3.5",
+    "echarts": "^6.1.0",
     "firebase": "^13.4.0",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.44",
