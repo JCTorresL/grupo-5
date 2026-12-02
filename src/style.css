@@ -106,11 +106,11 @@
     @apply relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-white/7 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-workspace-focus motion-reduce:transition-none;
   }
 
-  .workspace-link[aria-current='page'] {
+  .workspace-link:is([aria-current='page'], .workspace-link-section-active) {
     @apply bg-primary-soft font-semibold text-workspace-focus ring-1 ring-workspace-focus/15 ring-inset;
   }
 
-  .workspace-link[aria-current='page']::before {
+  .workspace-link:is([aria-current='page'], .workspace-link-section-active)::before {
     @apply absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-workspace-focus content-[''];
   }
 

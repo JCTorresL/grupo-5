@@ -8,6 +8,9 @@ import ConversationView from '../views/dashboard/ConversationView.vue'
 import OrderView from '../views/dashboard/OrderView.vue'
 import ReportsView from '../views/dashboard/ReportsView.vue'
 import LandingView from '../views/dashboard/LandingView.vue'
+import ReportGeneral from '../components/reports/ReportGeneral.vue'
+import ReportQueries from '../components/reports/ReportQueries.vue'
+import ReportOrders from '../components/reports/ReportOrders.vue'
 
 
 const router = createRouter({
@@ -54,6 +57,23 @@ const router = createRouter({
           path: '/reports',
           name: 'reports',
           component: ReportsView,
+          children: [
+            {
+              path: '/report-general',
+              name: 'report-general',
+              component: ReportGeneral,
+            },
+            {
+              path: '/report-queries',
+              name: 'report-queries',
+              component: ReportQueries,
+            },
+            {
+              path: '/report-orders',
+              name: 'report-orders',
+              component: ReportOrders,
+            },
+          ]
         },
       ],
     },

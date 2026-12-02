@@ -1,0 +1,24 @@
+<template>
+    <div>
+        <h2>General Report</h2>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { informationQueries } from '../../features/reports/useReports';
+import { onMounted, ref } from 'vue';
+
+
+const conversations = ref()
+
+onMounted( async () => {
+
+    conversations.value = await informationQueries()
+
+})
+
+</script>
+
+<style scoped>
+
+</style>

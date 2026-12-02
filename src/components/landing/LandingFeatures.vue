@@ -20,12 +20,12 @@ const features = [
 
 <template>
     <section id="funciones" aria-labelledby="landing-features" class="mx-auto max-w-6xl scroll-mt-6 px-ui-gutter pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pb-24">
-        <div class="mx-auto max-w-2xl text-center">
+        <div data-landing-reveal class="mx-auto max-w-2xl text-center">
             <h2 id="landing-features" class="text-ui-title font-semibold tracking-ui-heading sm:text-4xl lg:text-5xl">De la consulta al pedido</h2>
             <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">Responde al cliente con la disponibilidad de tus tiendas y continúa con el pedido si quiere comprar.</p>
         </div>
         <ul class="mt-9 grid gap-9 sm:mt-14 lg:gap-12">
-                <li v-for="(feature, index) in features" :key="feature.title" class="grid items-center gap-4 sm:grid-cols-2 sm:gap-9 lg:gap-18">
+                <li v-for="(feature, index) in features" :key="feature.title" data-landing-reveal class="grid items-center gap-4 sm:grid-cols-2 sm:gap-9 lg:gap-18">
                     <div class="py-1 sm:pl-6 lg:pl-10" :class="{ 'sm:col-start-2 sm:row-start-1': index % 2 === 1 }">
                         <div aria-hidden="true" class="mb-4 h-0.5 w-10 rounded-full bg-accent"></div>
                         <h3 class="text-2xl font-semibold tracking-ui-heading sm:text-3xl">{{ feature.title }}</h3>
