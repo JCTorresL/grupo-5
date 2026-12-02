@@ -97,7 +97,7 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.guestOnly && isAuthenticated) {
-    return { name: 'dashboard' }
+    return { name: 'admin' }
   }
 
   return true

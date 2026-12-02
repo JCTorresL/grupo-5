@@ -102,25 +102,52 @@ const topOrderedProducts = async (filters: OrderReportFilters = {}) => {
 const informationOrders = async () => ({ total_orders: await totalOrders() });
 
 //* Inventario
-const availableUnitsByBranch = async (filters: InventoryReportFilters) => {
+const inventoryByProduct = async (filters: InventoryReportFilters) => {
     const productName = filters.product.trim().toLowerCase();
-    if (!productName) return [];
-
-    const products = await getProductsByFilter(filters);
     const branches = new Map<string, { branch: string; availableUnits: number }>();
+    const variants = new Map<string, { size: string; color: string; availableUnits: number }>();
+    const availableSkus = new Map<string, { sku: string; size: string; color: string; availableUnits: number }>();
+    const products = productName ? await getProductsByFilter(filters) : [];
 
     for (const product of products) {
         if (product.product.trim().toLowerCase() !== productName) continue;
 
         const branch = product.branch.trim();
-        const key = branch.toLowerCase();
-        const totals = branches.get(key) ?? { branch, availableUnits: 0 };
-        totals.availableUnits += product.availableUnits;
-        branches.set(key, totals);
+        const branchKey = branch.toLowerCase();
+        const branchStock = branches.get(branchKey) ?? { branch, availableUnits: 0 };
+        branchStock.availableUnits += product.availableUnits;
+        branches.set(branchKey, branchStock);
+
+        const size = product.size?.trim() ?? '';
+        const color = product.color?.trim() ?? '';
+        const variantKey = JSON.stringify([size.toLowerCase(), color.toLowerCase()]);
+        const variantStock = variants.get(variantKey) ?? { size, color, availableUnits: 0 };
+        variantStock.availableUnits += product.availableUnits;
+        variants.set(variantKey, variantStock);
+
+        const sku = product.sku?.trim();
+        if (!sku || !Number.isSafeInteger(product.availableUnits) || product.availableUnits <= 0) continue;
+
+        const skuKey = sku.toLowerCase();
+        const skuStock = availableSkus.get(skuKey) ?? { sku, size, color, availableUnits: 0 };
+        skuStock.availableUnits += product.availableUnits;
+        availableSkus.set(skuKey, skuStock);
     }
 
-    return [...branches.values()].sort((first, second) => first.branch.localeCompare(second.branch));
+    return {
+        branches: [...branches.values()].sort((first, second) => first.branch.localeCompare(second.branch, 'es-CO')),
+        variants: [...variants.values()].sort((first, second) =>
+            first.size.localeCompare(second.size, 'es-CO', { numeric: true }) ||
+            first.color.localeCompare(second.color, 'es-CO')
+        ),
+        availableSkus: [...availableSkus.values()].sort((first, second) =>
+            first.sku.localeCompare(second.sku, 'es-CO', { numeric: true })
+        ),
+    };
 };
+
+const availableUnitsByBranch = async (filters: InventoryReportFilters) =>
+    (await inventoryByProduct(filters)).branches;
 
 //* Consultas
 const getFilteredConversations = async (filters: ConversationReportFilters) => {
@@ -139,6 +166,26 @@ const totalConversations = async (filters: ConversationReportFilters = {}) =>
 const totalConversationsWithProductQuery = async (filters: ConversationReportFilters = {}) => {
     const conversations = await getFilteredConversations(filters);
     return conversations.filter((conversation) => conversation.query?.sku?.trim()).length;
+};
+
+const conversationsByIntent = async (filters: ConversationReportFilters = {}) => {
+    const conversations = await getFilteredConversations(filters);
+    if (!conversations.length) return [];
+
+    const totals = new Map<string, number>([
+        ['consulta_inventario', 0],
+        ['pedido', 0],
+        ['conversacion', 0],
+        ['alert', 0],
+    ]);
+
+    for (const conversation of conversations) {
+        const recordedIntent = conversation.intent?.trim().toLowerCase();
+        const intent = recordedIntent === 'compra' ? 'pedido' : recordedIntent || 'sin_intencion';
+        totals.set(intent, (totals.get(intent) ?? 0) + 1);
+    }
+
+    return [...totals].map(([intent, conversations]) => ({ intent, conversations }));
 };
 
 const topQueriedProducts = async (filters: ConversationReportFilters = {}) => {
@@ -182,8 +229,10 @@ export {
     ordersByDateAndFulfillmentMethod,
     topOrderedProducts,
     availableUnitsByBranch,
+    inventoryByProduct,
     totalConversations,
     totalConversationsWithProductQuery,
+    conversationsByIntent,
     topQueriedProducts,
     informationOrders,
     informationQueries,

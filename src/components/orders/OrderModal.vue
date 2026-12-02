@@ -24,17 +24,20 @@
                     </select>
                     <template v-else>{{ formatDisplayLabel(order.orderStatus) }}</template>
                 </dd>
-                <dt>Estado del pago</dt><dd>{{ formatDisplayLabel(order.paymentStatus) }}</dd>
-                <dt><label for="order-fulfillment">Método de entrega</label></dt>
+                <dt>
+                    <label v-if="editable" for="order-payment-status">Estado del pago</label>
+                    <template v-else>Estado del pago</template>
+                </dt>
                 <dd>
-                    <select v-if="editable" id="order-fulfillment" v-model="draft.fulfillmentMethod" required>
-                        <option v-if="!fulfillmentMethods.includes(order.fulfillmentMethod)" :value="order.fulfillmentMethod" :disabled="!order.fulfillmentMethod">
-                            {{ order.fulfillmentMethod ? formatFulfillmentMethod(order.fulfillmentMethod) : 'Sin método registrado' }}
+                    <select v-if="editable" id="order-payment-status" v-model="draft.paymentStatus" :disabled="saving">
+                        <option v-if="!paymentStatuses.includes(order.paymentStatus)" :value="undefined">
+                            {{ order.paymentStatus ? formatDisplayLabel(order.paymentStatus) : 'Sin estado registrado' }}
                         </option>
-                        <option v-for="method in fulfillmentMethods" :key="method" :value="method">{{ formatFulfillmentMethod(method) }}</option>
+                        <option v-for="status in paymentStatuses" :key="status" :value="status">{{ formatDisplayLabel(status) }}</option>
                     </select>
-                    <template v-else>{{ formatFulfillmentMethod(order.fulfillmentMethod) }}</template>
+                    <template v-else>{{ formatDisplayLabel(order.paymentStatus) }}</template>
                 </dd>
+                <dt>Método de entrega</dt><dd>{{ formatFulfillmentMethod(order.fulfillmentMethod) }}</dd>
                 <dt>Moneda</dt><dd>{{ order.currency }}</dd>
                 <dt>Subtotal</dt><dd>{{ order.productsSubtotal }}</dd>
                 <dt>Costo de envío</dt><dd>{{ order.deliveryFee }}</dd>
@@ -97,7 +100,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 
-import { fulfillmentMethods, orderStatuses, type Order, type OrderUpdate } from '../../features/orders/orders.interface';
+import { orderStatuses, paymentStatuses, type Order, type OrderUpdate } from '../../features/orders/orders.interface';
 import { updateOrder } from '../../features/orders/useOrders';
 import { formatDisplayDate, formatDisplayLabel, formatFulfillmentMethod } from '../UI/formatDisplay';
 
@@ -114,10 +117,10 @@ const customerFields = [
     { key: 'address', label: 'Dirección', type: 'text' },
 ] as const;
 
-const draft = ref<OrderUpdate>({
+const draft = ref({
     customer: { ...props.order.customer },
     orderStatus: props.order.orderStatus,
-    fulfillmentMethod: props.order.fulfillmentMethod,
+    paymentStatus: paymentStatuses.includes(props.order.paymentStatus) ? props.order.paymentStatus : undefined,
 });
 
 const saving = ref(false);
@@ -130,15 +133,33 @@ const onCancel = (event: Event) => {
 const saveOrder = async () => {
     if (!props.editable || saving.value) return;
 
-    const changes = { ...draft.value, customer: { ...draft.value.customer } };
+    const { customer, orderStatus, paymentStatus } = draft.value;
+    const changes: OrderUpdate = {};
+    if (customerFields.some(({ key }) => (customer[key] ?? '') !== (props.order.customer?.[key] ?? ''))) {
+        changes.customer = { ...customer };
+    }
+    if (orderStatus && orderStatus !== props.order.orderStatus) {
+        changes.orderStatus = orderStatus;
+    }
+    if (paymentStatus !== undefined && paymentStatus !== props.order.paymentStatus) {
+        changes.paymentStatus = paymentStatus;
+    }
+    if (!Object.keys(changes).length) {
+        emit('saved', changes);
+        return;
+    }
+
     saving.value = true;
     saveError.value = '';
 
     try {
         await updateOrder(props.order.id, changes);
         emit('saved', changes);
-    } catch {
-        saveError.value = 'No se pudo actualizar el pedido. Intenta nuevamente.';
+    } catch (error) {
+        const permissionDenied = error instanceof Error && 'code' in error && error.code === 'PERMISSION_DENIED';
+        saveError.value = permissionDenied
+            ? 'Firebase rechazó el guardado. Pide al administrador que revise los permisos y las reglas de validación del pedido.'
+            : 'No se pudo actualizar el pedido. Intenta nuevamente.';
     } finally {
         saving.value = false;
     }

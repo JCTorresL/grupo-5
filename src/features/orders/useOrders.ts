@@ -90,9 +90,13 @@ const createOrder = async (order: Order, inventoryRecordId: string) => {
 
 }
 
-const updateOrder = async (id: string, { customer, orderStatus, fulfillmentMethod }: OrderUpdate) => {
+const updateOrder = async (id: string, { customer, orderStatus, paymentStatus }: OrderUpdate) => {
 
-    await update(child(collectionOrders, id), { customer, orderStatus, fulfillmentMethod });
+    await update(child(collectionOrders, id), {
+        ...(customer !== undefined ? { customer } : {}),
+        ...(orderStatus !== undefined ? { orderStatus } : {}),
+        ...(paymentStatus !== undefined ? { paymentStatus } : {}),
+    });
 
 }
 
